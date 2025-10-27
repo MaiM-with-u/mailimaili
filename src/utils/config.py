@@ -9,7 +9,6 @@ from typing import Any, Dict, Optional
 
 import tomlkit
 
-from .logger import get_logger
 
 
 class ConfigManager:
@@ -27,7 +26,16 @@ class ConfigManager:
         self.template_path = Path(template_path)
         self._config: Optional[Dict[str, Any]] = None
         self._loaded = False
-        self.logger = get_logger("config")
+        self._logger = None
+
+    @property
+    def logger(self):
+        """延迟获取logger，避免循环导入"""
+        if self._logger is None:
+            # 延迟导入以避免循环导入
+            from .logger import get_logger
+            self._logger = get_logger("config")
+        return self._logger
 
     def load_config(self) -> Dict[str, Any]:
         """

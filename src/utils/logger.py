@@ -56,6 +56,39 @@ class LoggerManager:
         self._setup_loguru()
         self._initialized = True
 
+    def configure_from_config(self) -> None:
+        """
+        从配置文件加载日志配置
+
+        如果配置文件不存在或配置项缺失，将使用默认配置
+        """
+        try:
+            # 延迟导入以避免循环导入
+            from .config import get_config_value
+
+            # 从配置文件获取日志配置
+            level = get_config_value('logging.level', 'INFO')
+            enable_json = get_config_value('logging.enable_json', False)
+            log_to_file = get_config_value('logging.log_to_file', True)
+            log_dir = get_config_value('logging.log_dir', 'logs')
+            rotation = get_config_value('logging.rotation', '10 MB')
+            retention = get_config_value('logging.retention', '7 days')
+            encoding = get_config_value('logging.encoding', 'utf-8')
+
+            self.configure(
+                level=level,
+                enable_json=enable_json,
+                log_to_file=log_to_file,
+                log_dir=log_dir,
+                rotation=rotation,
+                retention=retention,
+                encoding=encoding
+            )
+        except Exception as e:
+            # 如果配置加载失败，使用默认配置
+            print(f"从配置文件加载日志配置失败: {e}，使用默认配置", file=sys.stderr)
+            self.configure()
+
     def _setup_loguru(self) -> None:
         """设置loguru日志处理器"""
         # 清除所有现有处理器
@@ -121,7 +154,7 @@ class LoggerManager:
     def get_logger(self, name: str):
         """获取绑定了模块名的logger"""
         if not self._initialized:
-            self.configure()  # 使用默认配置初始化
+            self.configure_from_config()  # 从配置文件加载配置
         return _logger.bind(module=name)
 
     def get_config(self) -> dict:
