@@ -52,11 +52,11 @@ async def main():
         items = response.get("items")
         for item in items:
             logger.info("="*50 + " 动态 " + "="*50)
-            logger.info(f"🔍 动态ID: {item.get('id_str')}")
-            logger.info(f"🔍 动态类型: {item.get('type')}")
-            logger.info(f"🔍 动态内容: {item.get('modules').get("module_author").get("name")}: {item.get('modules').get("module_dynamic").get("major").get("opus").get("summary").get("text")}")
-            logger.info(f"🔍 动态可见: {item.get('visible')}")
-            logger.info(f"🔍 动态源: {item.get('orig')}")
+            logger.info(f"🔍 动态ID: {item['id_str']}")
+            logger.info(f"🔍 动态类型: {item['type']}")
+            logger.info(f"🔍 动态内容: {item['modules']['module_author']['name']}: {item['modules']['module_dynamic']['major']['opus']['summary']['text']}")
+            logger.info(f"🔍 动态可见: {item['visible']}")
+            logger.info(f"🔍 动态源: {item['orig']}")
             logger.info("="*100)
 
 if __name__ == "__main__":

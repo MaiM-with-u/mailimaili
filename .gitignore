@@ -182,3 +182,6 @@ config.toml
 
 # 日志文件
 logs/
+
+# claude本地配置文件
+.claude/settings.local.json
