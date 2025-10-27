@@ -5,7 +5,63 @@
 ## 安装
 
 ```bash
-pip install -e .
+# 克隆项目
+git clone <repository-url>
+cd mailimaili
+
+# 安装项目及其依赖
+uv sync
+```
+
+## 配置
+
+在使用 API 之前，需要配置 bilibili 的认证信息。项目使用 TOML 配置文件来管理这些设置。
+
+### 创建配置文件
+
+项目提供了配置文件模板。请复制 `config-template.toml` 为 `config.toml` 并填写 bilibili API 配置：
+
+```bash
+cp config-template.toml config.toml
+```
+
+然后编辑 `config.toml` 文件中的 `[api]` 部分：
+
+```toml
+[api]
+uid = 123456  # 你的 bilibili 用户 ID
+sessdata = "your_sessdata_here"  # 从 Cookie 中获取的 SESSDATA（必需）
+csrf = "your_csrf_here"  # 从 Cookie 中获取的 bili_jct (CSRF token，预留配置，暂时未使用)
+```
+
+### 获取配置信息
+
+1. **uid**: 访问 bilibili 个人主页，URL 中的数字即为 uid
+2. **SESSDATA**: 在浏览器开发者工具中查看 Cookie，找到 `SESSDATA` 字段的值（必需）
+3. **csrf**: 在浏览器开发者工具中查看 Cookie，找到 `bili_jct` 字段的值（预留配置，暂时未使用，可选）
+
+### 配置加载
+
+项目使用 `tomlkit` 库来解析配置文件。你可以在代码中这样加载配置：
+
+```python
+import tomlkit
+from pathlib import Path
+
+def load_config():
+    config_path = Path("config.toml")
+    if not config_path.exists():
+        raise FileNotFoundError("请先复制 config-template.toml 为 config.toml 并填写配置信息")
+
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = tomlkit.load(f)
+
+    return config
+
+# 使用示例
+config = load_config()
+api_config = config['api']  # bilibili API 配置
+mai_config = config['mai']  # 麦麦配置
 ```
 
 ## 快速开始
@@ -15,10 +71,33 @@ pip install -e .
 ```python
 from src.api import BilibiliAPI
 import asyncio
+import tomlkit
+from pathlib import Path
+
+def load_config():
+    """加载配置文件"""
+    config_path = Path("config.toml")
+    if not config_path.exists():
+        raise FileNotFoundError("请先复制 config-template.toml 为 config.toml 并填写配置信息")
+
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = tomlkit.load(f)
+
+    return config
 
 async def main():
+    # 加载配置
+    config = load_config()
+    api_config = config['api']
+
+    # 使用配置文件中的认证信息（目前只需要 SESSDATA）
+    cookies = {
+        "SESSDATA": api_config['sessdata']
+        # "bili_jct": api_config.get('csrf')  # CSRF token，预留配置，暂时未使用
+    }
+
     # 自动加载所有可用模块
-    async with BilibiliAPI(cookies={"SESSDATA": "your_session"}) as api:
+    async with BilibiliAPI(cookies=cookies) as api:
         # 获取视频评论
         comments = await api.comment.get_video_comments("BV1xx411x7xD")
         print(f"评论数量: {len(comments.get('replies', []))}")
@@ -34,17 +113,49 @@ asyncio.run(main())
 
 ```python
 from src.api import BilibiliAPI
+import tomlkit
+from pathlib import Path
+
+def load_config():
+    config_path = Path("config.toml")
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = tomlkit.load(f)
+    return config
+
+# 加载配置
+config = load_config()
+api_config = config['api']
+cookies = {
+    "SESSDATA": api_config['sessdata']
+    # "bili_jct": api_config.get('csrf')  # CSRF token，预留配置，暂时未使用
+}
 
 # 只加载需要的模块
-api = BilibiliAPI(modules=['comment', 'video'])
+api = BilibiliAPI(modules=['comment', 'video'], cookies=cookies)
 ```
 
 ### 单独使用模块
 
 ```python
 from src.api import create_bilibili_client, load_module
+import tomlkit
+from pathlib import Path
 
-client = create_bilibili_client()
+def load_config():
+    config_path = Path("config.toml")
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = tomlkit.load(f)
+    return config
+
+# 加载配置
+config = load_config()
+api_config = config['api']
+cookies = {
+    "SESSDATA": api_config['sessdata']
+    # "bili_jct": api_config.get('csrf')  # CSRF token，预留配置，暂时未使用
+}
+
+client = create_bilibili_client(cookies=cookies)
 comment_api = load_module("comment", client)
 ```
 
@@ -55,10 +166,26 @@ comment_api = load_module("comment", client)
 ```python
 from src.api import BilibiliAPI
 import asyncio
+import tomlkit
+from pathlib import Path
+
+def load_config():
+    config_path = Path("config.toml")
+    with open(config_path, 'r', encoding='utf-8') as f:
+        config = tomlkit.load(f)
+    return config
 
 async def main():
+    # 加载配置
+    config = load_config()
+    api_config = config['api']
+    cookies = {
+        "SESSDATA": api_config['sessdata']
+        # "bili_jct": api_config.get('csrf')  # CSRF token，预留配置，暂时未使用
+    }
+
     # 创建API实例，自动加载所有模块
-    async with BilibiliAPI(cookies={"SESSDATA": "your_session"}) as api:
+    async with BilibiliAPI(cookies=cookies) as api:
         # 获取视频信息
         video_info = await api.video.get_video_info(bvid="BV1xx411x7xD")
         print(f"视频标题: {video_info['data']['title']}")
@@ -68,7 +195,7 @@ async def main():
         print(f"评论数量: {len(comments.get('replies', []))}")
 
         # 获取用户信息
-        user_info = await api.user.get_user_info(123456)
+        user_info = await api.user.get_user_info(config['uid'])
         print(f"用户昵称: {user_info['data']['name']}")
 
 asyncio.run(main())

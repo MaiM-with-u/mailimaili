@@ -1,0 +1,24 @@
+# mailimaili 配置文件模板
+# 复制此文件为 config.toml 并填写相应的配置信息
+
+# bilibili API 相关配置
+[api]
+# 你的 bilibili 用户 ID
+uid = 123456
+# 从 Cookie 中获取的 SESSDATA（必需）
+sessdata = "your_sessdata_here"
+# 从 Cookie 中获取的 bili_jct (CSRF token，预留配置，暂时未使用)
+csrf = "your_csrf_here"
+
+# 日志配置
+[logging]
+# 日志级别: DEBUG, INFO, WARNING, ERROR
+level = "INFO"
+# 日志文件路径
+file_path = "logs/mailimaili.log"
+# 是否同时输出到控制台
+console = true
+# 日志文件最大大小（MB）
+max_size = 10
+# 保留的日志文件数量
+backup_count = 5
