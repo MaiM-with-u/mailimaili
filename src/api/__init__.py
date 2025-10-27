@@ -10,13 +10,15 @@ from .bilibili_client import BilibiliClient
 # 直接导入API模块类
 from .modules.comment.api import CommentAPI
 from .modules.dynamic.api import DynamicAPI
+from .modules.message.api import MessageAPI
 
 __all__ = [
     "BilibiliClient",
     "BilibiliAPI",
     "create_bilibili_client",
     "CommentAPI",
-    "DynamicAPI"
+    "DynamicAPI",
+    "MessageAPI"
 ]
 
 
@@ -88,6 +90,7 @@ class BilibiliAPI:
         # 静态加载所有模块
         self.comment: CommentAPI = CommentAPI(self.client)
         self.dynamic: DynamicAPI = DynamicAPI(self.client)
+        self.message: MessageAPI = MessageAPI(self.client)
 
 
     async def __aenter__(self):
