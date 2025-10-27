@@ -5,6 +5,9 @@ bilibili评论操作API
 
 from typing import Dict, Optional, Any, Union
 from ...base import BaseAPI
+from ....utils.logger import get_logger
+
+logger = get_logger("CommentActions")
 
 
 class CommentActionsAPI(BaseAPI):
@@ -63,7 +66,14 @@ class CommentActionsAPI(BaseAPI):
         Returns:
             操作结果
         """
-        return await self.action(oid, rpid, action=1, type_=type_)
+        logger.info(f"点赞评论: oid={oid}, rpid={rpid}, type={type_}")
+        try:
+            result = await self.action(oid, rpid, action=1, type_=type_)
+            logger.info(f"点赞评论成功: oid={oid}, rpid={rpid}")
+            return result
+        except Exception as e:
+            logger.error(f"点赞评论失败: oid={oid}, rpid={rpid} - {e}")
+            raise
 
     async def unlike_comment(
         self,
@@ -145,6 +155,10 @@ class CommentActionsAPI(BaseAPI):
         Returns:
             添加结果
         """
+        is_reply = root is not None or parent is not None
+        operation = "回复评论" if is_reply else "添加评论"
+        logger.info(f"{operation}: oid={oid}, message={message[:50]}{'...' if len(message) > 50 else ''}")
+
         data = self._build_params(
             oid=oid,
             message=message,
@@ -154,7 +168,13 @@ class CommentActionsAPI(BaseAPI):
             **({"parent": parent} if parent is not None else {})
         )
 
-        return await self._post("/x/v2/reply/add", data=data)
+        try:
+            result = await self._post("/x/v2/reply/add", data=data)
+            logger.info(f"{operation}成功: oid={oid}")
+            return result
+        except Exception as e:
+            logger.error(f"{operation}失败: oid={oid} - {e}")
+            raise
 
     async def reply_comment(
         self,

@@ -8,6 +8,10 @@ from urllib.parse import urljoin
 
 import aiohttp
 
+from ..utils.logger import get_logger
+
+logger = get_logger("BilibiliClient")
+
 
 class BilibiliClient:
     """bilibili API客户端"""
@@ -46,6 +50,7 @@ class BilibiliClient:
 
     async def __aenter__(self):
         if self.session is None:
+            logger.info("初始化bilibili API客户端会话")
             self.session = aiohttp.ClientSession(
                 timeout=self.timeout,
                 cookies=self.cookies,
@@ -56,6 +61,7 @@ class BilibiliClient:
 
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         if self.session and self._managed_session:
+            logger.info("关闭bilibili API客户端会话")
             await self.session.close()
             self.session = None
 
@@ -102,6 +108,15 @@ class BilibiliClient:
         if headers:
             request_headers.update(headers)
 
+        # 记录请求开始
+        logger.info(f"API请求开始: {method} {url}")
+        if params:
+            logger.debug(f"请求参数: {params}")
+        if json_data:
+            logger.debug(f"请求JSON数据: {json_data}")
+        if data:
+            logger.debug(f"请求表单数据: {data}")
+
         # 准备请求数据
         request_kwargs = {
             "params": params,
@@ -114,16 +129,26 @@ class BilibiliClient:
         elif data is not None:
             request_kwargs["data"] = data
 
-        async with self.session.request(method, url, **request_kwargs) as response:
-            response.raise_for_status()
-            result = await response.json()
+        try:
+            async with self.session.request(method, url, **request_kwargs) as response:
+                response.raise_for_status()
+                result = await response.json()
 
-            # 检查bilibili API的标准响应格式
-            if result.get("code") != 0:
-                error_msg = result.get("message", "Unknown error")
-                raise ValueError(f"Bilibili API error: {error_msg}")
+                # 检查bilibili API的标准响应格式
+                if result.get("code") != 0:
+                    error_msg = result.get("message", "Unknown error")
+                    logger.error(f"API响应错误: {error_msg} (code: {result.get('code')})")
+                    raise ValueError(f"Bilibili API error: {error_msg}")
 
-            return result.get("data", result)
+                logger.info(f"API请求成功: {method} {url}")
+                return result.get("data", result)
+
+        except aiohttp.ClientError as e:
+            logger.error(f"HTTP请求失败: {method} {url} - {e}")
+            raise
+        except ValueError as e:
+            logger.error(f"API响应解析失败: {method} {url} - {e}")
+            raise
 
     async def get(
         self,

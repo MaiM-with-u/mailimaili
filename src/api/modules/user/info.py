@@ -5,6 +5,9 @@ bilibili用户信息API
 
 from typing import Dict, Optional, Any, Union
 from ...base import BaseAPI
+from ....utils.logger import get_logger
+
+logger = get_logger("UserInfo")
 
 
 class UserInfoAPI(BaseAPI):
@@ -20,11 +23,20 @@ class UserInfoAPI(BaseAPI):
         Returns:
             用户信息
         """
+        logger.info(f"获取用户信息: mid={mid}")
+
         params = self._build_params(
             mid=mid
         )
 
-        return await self._get("/x/space/acc/info", params=params)
+        try:
+            result = await self._get("/x/space/acc/info", params=params)
+            user_name = result.get("name", "未知") if isinstance(result, dict) else "未知"
+            logger.info(f"获取用户信息成功: mid={mid}, name={user_name}")
+            return result
+        except Exception as e:
+            logger.error(f"获取用户信息失败: mid={mid} - {e}")
+            raise
 
     async def get_user_stat(self, mid: Union[str, int]) -> Dict[str, Any]:
         """

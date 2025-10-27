@@ -5,6 +5,9 @@ bilibili评论列表API
 
 from typing import Dict, List, Optional, Any, Union
 from ...base import BaseAPI
+from ....utils.logger import get_logger
+
+logger = get_logger("CommentList")
 
 
 class CommentListAPI(BaseAPI):
@@ -40,6 +43,8 @@ class CommentListAPI(BaseAPI):
         Returns:
             评论数据字典
         """
+        logger.info(f"获取评论列表: oid={oid}, type={type_}, page={page}, ps={ps}")
+
         params = self._build_params(
             oid=oid,
             type=type_,
@@ -49,7 +54,14 @@ class CommentListAPI(BaseAPI):
             ps=min(ps, 49)  # 限制最大每页条数
         )
 
-        return await self._get("/x/v2/reply", params=params)
+        try:
+            result = await self._get("/x/v2/reply", params=params)
+            comment_count = result.get("count", 0) if isinstance(result, dict) else 0
+            logger.info(f"获取评论列表成功: oid={oid}, 返回{comment_count}条评论")
+            return result
+        except Exception as e:
+            logger.error(f"获取评论列表失败: oid={oid} - {e}")
+            raise
 
     async def get_video_comments(
         self,

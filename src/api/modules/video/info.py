@@ -5,6 +5,9 @@ bilibili视频信息API
 
 from typing import Dict, List, Optional, Any, Union
 from ...base import BaseAPI
+from ....utils.logger import get_logger
+
+logger = get_logger("VideoInfo")
 
 
 class VideoInfoAPI(BaseAPI):
@@ -21,12 +24,22 @@ class VideoInfoAPI(BaseAPI):
         Returns:
             视频信息
         """
+        video_id = f"aid={aid}" if aid else f"bvid={bvid}"
+        logger.info(f"获取视频信息: {video_id}")
+
         params = self._build_params(
             aid=aid,
             bvid=bvid
         )
 
-        return await self._get("/x/web-interface/view", params=params)
+        try:
+            result = await self._get("/x/web-interface/view", params=params)
+            video_title = result.get("title", "未知") if isinstance(result, dict) else "未知"
+            logger.info(f"获取视频信息成功: {video_id}, title={video_title[:30]}{'...' if len(video_title) > 30 else ''}")
+            return result
+        except Exception as e:
+            logger.error(f"获取视频信息失败: {video_id} - {e}")
+            raise
 
     async def get_video_stat(self, aid: Optional[Union[str, int]] = None, bvid: Optional[str] = None) -> Dict[str, Any]:
         """

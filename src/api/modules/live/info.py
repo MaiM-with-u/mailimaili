@@ -5,6 +5,9 @@ bilibili直播间信息API
 
 from typing import Dict, Optional, Any, Union
 from ...base import BaseAPI
+from ....utils.logger import get_logger
+
+logger = get_logger("LiveInfo")
 
 
 class LiveInfoAPI(BaseAPI):
@@ -20,11 +23,21 @@ class LiveInfoAPI(BaseAPI):
         Returns:
             直播间信息
         """
+        logger.info(f"获取直播间信息: room_id={room_id}")
+
         params = self._build_params(
             room_id=room_id
         )
 
-        return await self._get("/xlive/web-room/v1/index/getInfoByRoom", params=params)
+        try:
+            result = await self._get("/xlive/web-room/v1/index/getInfoByRoom", params=params)
+            room_info = result.get("room_info", {}) if isinstance(result, dict) else {}
+            room_name = room_info.get("title", "未知") if isinstance(room_info, dict) else "未知"
+            logger.info(f"获取直播间信息成功: room_id={room_id}, title={room_name[:30]}{'...' if len(room_name) > 30 else ''}")
+            return result
+        except Exception as e:
+            logger.error(f"获取直播间信息失败: room_id={room_id} - {e}")
+            raise
 
     async def get_room_detail(self, room_id: Union[str, int]) -> Dict[str, Any]:
         """
