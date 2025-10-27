@@ -4,11 +4,12 @@ bilibili评论API模块
 """
 
 from .list import CommentListAPI
+from .action import CommentActionAPI
 
 
-class CommentAPI(CommentListAPI):
+class CommentAPI(CommentListAPI, CommentActionAPI):
     """
     评论API
-    提供获取评论列表、回复、对话树等功能
+    提供获取评论列表、回复、对话树以及评论操作等功能
     """
     pass

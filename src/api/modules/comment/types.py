@@ -443,6 +443,131 @@ class CommentCountData(TypedDict, total=False):
     count: int
 
 
+# 评论操作相关类型定义
+
+class CommentAddRequest(TypedDict, total=False):
+    """发表评论请求"""
+    access_key: str  # APP登录Token（APP方式必要）
+    type: int  # 评论区类型代码
+    oid: int  # 目标评论区id
+    root: int  # 根评论rpid（二级评论以上使用）
+    parent: int  # 父评论rpid（二级评论同根评论id，大于二级评论为要回复的评论id）
+    message: str  # 发送评论内容（最大1000字符）
+    plat: int  # 发送平台标识（默认为1）
+    csrf: str  # CSRF Token（Cookie方式必要）
+
+
+class CommentAddData(TypedDict, total=False):
+    """发表评论响应数据"""
+    success_action: int
+    success_toast: str
+    need_captcha: bool
+    url: str
+    rpid: int
+    rpid_str: str
+    dialog: int
+    dialog_str: str
+    root: int
+    root_str: str
+    parent: int
+    parent_str: str
+    emote: Dict[str, Emote]
+    reply: Optional[CommentItem]
+
+
+class CommentAddResponse(TypedDict, total=False):
+    """发表评论响应"""
+    code: int
+    message: str
+    ttl: int
+    data: CommentAddData
+
+
+class CommentActionRequest(TypedDict, total=False):
+    """点赞/取消点赞评论请求"""
+    access_key: str  # APP登录Token（APP方式必要）
+    type: int  # 评论区类型代码
+    oid: int  # 目标评论区id
+    rpid: int  # 目标评论rpid
+    action: int  # 操作代码（0：取消赞，1：点赞）
+    csrf: str  # CSRF Token（Cookie方式必要）
+
+
+class CommentActionResponse(TypedDict, total=False):
+    """点赞/取消点赞评论响应"""
+    code: int
+    message: str
+    ttl: int
+
+
+class CommentHateRequest(TypedDict, total=False):
+    """点踩/取消点踩评论请求"""
+    access_key: str  # APP登录Token（APP方式必要）
+    type: int  # 评论区类型代码
+    oid: int  # 目标评论区id
+    rpid: int  # 目标评论rpid
+    action: int  # 操作代码（0：取消踩，1：点踩）
+    csrf: str  # CSRF Token（Cookie方式必要）
+
+
+class CommentHateResponse(TypedDict, total=False):
+    """点踩/取消点踩评论响应"""
+    code: int
+    message: str
+    ttl: int
+
+
+class CommentDeleteRequest(TypedDict, total=False):
+    """删除评论请求"""
+    access_key: str  # APP登录Token（APP方式必要）
+    type: int  # 评论区类型代码
+    oid: int  # 目标评论区id
+    rpid: int  # 目标评论rpid
+    csrf: str  # CSRF Token（Cookie方式必要）
+
+
+class CommentDeleteResponse(TypedDict, total=False):
+    """删除评论响应"""
+    code: int
+    message: str
+    ttl: int
+
+
+class CommentTopRequest(TypedDict, total=False):
+    """置顶/取消置顶评论请求"""
+    access_key: str  # APP登录Token（APP方式必要）
+    type: int  # 评论区类型代码
+    oid: int  # 目标评论区id
+    rpid: int  # 目标评论rpid
+    action: int  # 操作代码（0：取消置顶，1：设为置顶）
+    csrf: str  # CSRF Token（Cookie方式必要）
+
+
+class CommentTopResponse(TypedDict, total=False):
+    """置顶/取消置顶评论响应"""
+    code: int
+    message: str
+    ttl: int
+
+
+class CommentReportRequest(TypedDict, total=False):
+    """举报评论请求"""
+    access_key: str  # APP登录Token（APP方式必要）
+    type: int  # 评论区类型代码
+    oid: int  # 目标评论区id
+    rpid: int  # 目标评论rpid
+    reason: int  # 举报类型
+    content: str  # 其他举报备注（reason=0时有效）
+    csrf: str  # CSRF Token（Cookie方式必要）
+
+
+class CommentReportResponse(TypedDict, total=False):
+    """举报评论响应"""
+    code: int
+    message: str
+    ttl: int
+
+
 # 评论API的通用响应类型
 CommentAPIResponse = Union[
     CommentListResponse,
@@ -450,6 +575,12 @@ CommentAPIResponse = Union[
     CommentDialogResponse,
     CommentHotResponse,
     CommentCountResponse,
+    CommentAddResponse,
+    CommentActionResponse,
+    CommentHateResponse,
+    CommentDeleteResponse,
+    CommentTopResponse,
+    CommentReportResponse,
     Dict[str, Any]  # 保留兼容性
 ]
 
@@ -478,3 +609,42 @@ class CommentSort:
     TIME = 0  # 按时间
     HOT = 1  # 按热度
     REPLY = 2  # 按回复数
+
+
+# 举报理由常量
+class CommentReportReason:
+    """评论举报理由枚举"""
+    OTHER = 0  # 其他
+    AD_SPAM = 1  # 垃圾广告
+    PORNOGRAPHY = 2  # 色情
+    FLOODING = 3  # 刷屏
+    INCITING_CONFLICT = 4  # 引战
+    SPOILER = 5  # 剧透
+    POLITICAL = 6  # 政治
+    PERSONAL_ATTACK = 7  # 人身攻击
+    IRRELEVANT_CONTENT = 8  # 内容不相关
+    ILLEGAL = 9  # 违法违规
+    VULGAR = 10  # 低俗
+    ILLEGAL_WEBSITE = 11  # 非法网站
+    FRAUD_SCAM = 12  # 赌博诈骗
+    MISINFORMATION = 13  # 传播不实信息
+    INCITING_ILLEGAL = 14  # 怂恿教唆信息
+    PRIVACY_VIOLATION = 15  # 侵犯隐私
+    FLOOR_GRABBING = 16  # 抢楼
+    BAD_CONTENT_MINORS = 17  # 青少年不良信息
+
+
+# 操作代码常量
+class CommentActionCode:
+    """评论操作代码枚举"""
+    CANCEL = 0  # 取消
+    ACTION = 1  # 执行操作
+
+
+# 平台标识常量
+class CommentPlatform:
+    """评论平台标识枚举"""
+    WEB = 1  # web端
+    ANDROID = 2  # 安卓客户端
+    IOS = 3  # ios客户端
+    WP = 4  # wp客户端
