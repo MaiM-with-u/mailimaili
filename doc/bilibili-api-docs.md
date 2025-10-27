@@ -328,6 +328,43 @@ await api.live.send_danmaku(123456, "测试弹幕")
 recommend = await api.live.get_live_recommend(page=1, page_size=10)
 ```
 
+## 动态模块使用示例
+
+```python
+# 发表纯文本动态
+text_result = await api.dynamic.publish_text_dynamic("这是我的第一条动态")
+
+# 发表图片动态
+image_result = await api.dynamic.publish_image_dynamic(
+    content="分享一张图片",
+    images=["https://example.com/image1.jpg"]
+)
+
+# 发表视频动态（分享视频）
+video_result = await api.dynamic.publish_video_dynamic(
+    content="分享一个有趣的视频",
+    video_aid="BV1xx411x7xD"
+)
+
+# 转发动态
+repost_result = await api.dynamic.repost_dynamic(
+    dynamic_id="123456789",
+    content="转发这条动态"
+)
+
+# 获取动态列表
+dynamics = await api.dynamic.get_dynamic_list(uid=123456)
+
+# 获取推荐动态
+recommend_dynamics = await api.dynamic.get_recommended_dynamics()
+
+# 点赞动态
+like_result = await api.dynamic.like_dynamic("123456789", up=True)
+
+# 删除动态
+delete_result = await api.dynamic.delete_dynamic("123456789")
+```
+
 ## 错误处理
 
 ```python

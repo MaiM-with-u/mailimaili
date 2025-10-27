@@ -1,10 +1,12 @@
 """
 bilibili API基础模块
-提供所有API模块的基类和通用工具
+提供所有API模块的基类BaseAPI
 """
 
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional, Union, TYPE_CHECKING
+
+from src.utils.logger import get_logger
 
 if TYPE_CHECKING:
     from .bilibili_client import BilibiliClient
@@ -23,7 +25,7 @@ class BaseAPI(ABC):
         """
         self.client = client
         self._custom_base_url = base_url
-
+        self.logger = get_logger(self.__class__.__name__)
     @property
     def base_url(self) -> str:
         """API基础URL"""
@@ -56,58 +58,3 @@ class BaseAPI(ABC):
         return {k: v for k, v in params.items() if v is not None}
 
 
-class APIModule(ABC):
-    """API模块接口"""
-
-    @property
-    @abstractmethod
-    def name(self) -> str:
-        """模块名称"""
-        pass
-
-    @abstractmethod
-    def get_api_class(self) -> type:
-        """获取API实现类"""
-        pass
-
-
-class ModuleRegistry:
-    """模块注册器"""
-
-    def __init__(self):
-        self._modules: Dict[str, APIModule] = {}
-
-    def register(self, module: APIModule):
-        """注册模块"""
-        self._modules[module.name] = module
-
-    def get_module(self, name: str) -> Optional[APIModule]:
-        """获取模块"""
-        return self._modules.get(name)
-
-    def list_modules(self) -> list[str]:
-        """列出所有已注册的模块"""
-        return list(self._modules.keys())
-
-    def create_api_instance(self, name: str, client: "BilibiliClient", base_url: Optional[str] = None) -> Optional[Any]:
-        """创建API实例"""
-        module = self.get_module(name)
-        if module:
-            api_class = module.get_api_class()
-            return api_class(client, base_url=base_url)
-        return None
-
-
-# 全局模块注册器
-module_registry = ModuleRegistry()
-
-
-def register_module(module: APIModule):
-    """注册模块的装饰器"""
-    module_registry.register(module)
-    return module
-
-
-def get_registered_modules() -> list[str]:
-    """获取所有已注册的模块名称"""
-    return module_registry.list_modules()

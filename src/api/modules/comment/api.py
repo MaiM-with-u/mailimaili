@@ -5,7 +5,6 @@ bilibili评论API组合模块
 
 from .list import CommentListAPI
 from .actions import CommentActionsAPI
-from ...base import APIModule, register_module
 
 
 class CommentAPI(CommentListAPI, CommentActionsAPI):
@@ -16,16 +15,3 @@ class CommentAPI(CommentListAPI, CommentActionsAPI):
     pass
 
 
-class CommentModule(APIModule):
-    """评论模块"""
-
-    @property
-    def name(self) -> str:
-        return "comment"
-
-    def get_api_class(self):
-        return CommentAPI
-
-
-# 注册评论模块
-register_module(CommentModule())

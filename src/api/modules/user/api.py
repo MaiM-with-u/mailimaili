@@ -7,7 +7,6 @@ from .info import UserInfoAPI
 from .content import UserContentAPI
 from .relations import UserRelationsAPI
 from .favorites import UserFavoritesAPI
-from ...base import APIModule, register_module
 
 
 class UserAPI(UserInfoAPI, UserContentAPI, UserRelationsAPI, UserFavoritesAPI):
@@ -18,16 +17,3 @@ class UserAPI(UserInfoAPI, UserContentAPI, UserRelationsAPI, UserFavoritesAPI):
     pass
 
 
-class UserModule(APIModule):
-    """用户模块"""
-
-    @property
-    def name(self) -> str:
-        return "user"
-
-    def get_api_class(self):
-        return UserAPI
-
-
-# 注册用户模块
-register_module(UserModule())

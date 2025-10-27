@@ -6,7 +6,6 @@ bilibili直播API组合模块
 from .info import LiveInfoAPI
 from .interaction import LiveInteractionAPI
 from .discovery import LiveDiscoveryAPI
-from ...base import APIModule, register_module
 
 
 class LiveAPI(LiveInfoAPI, LiveInteractionAPI, LiveDiscoveryAPI):
@@ -17,16 +16,3 @@ class LiveAPI(LiveInfoAPI, LiveInteractionAPI, LiveDiscoveryAPI):
     pass
 
 
-class LiveModule(APIModule):
-    """直播模块"""
-
-    @property
-    def name(self) -> str:
-        return "live"
-
-    def get_api_class(self):
-        return LiveAPI
-
-
-# 注册直播模块
-register_module(LiveModule())

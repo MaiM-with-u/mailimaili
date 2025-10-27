@@ -51,3 +51,40 @@ skip-magic-trailing-comma = false
 
 # 自动检测合适的换行符
 line-ending = "auto"
+
+[tool.pytest.ini_options]
+# 测试文件发现模式
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+# Python路径配置 - 使用相对于项目根目录的路径
+pythonpath = ["./src"]
+
+# 添加异步测试支持
+addopts = [
+    "--tb=short",
+    "--strict-markers",
+    "--asyncio-mode=auto",
+    "-s"  # 不捕获输出，显示print语句
+]
+
+# 标记配置
+markers = [
+    "slow: 标记运行较慢的测试",
+    "integration: 标记集成测试",
+    "unit: 标记单元测试"
+]
+
+# 过滤警告
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning"
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.4.2",
+    "pytest-asyncio>=1.2.0",
+]
