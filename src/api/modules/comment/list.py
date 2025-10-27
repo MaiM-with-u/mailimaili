@@ -1,215 +1,237 @@
 """
 bilibili评论列表API
-包含评论列表获取、回复等功能
+包含获取评论列表、回复、对话树等功能
 """
 
-from typing import Dict, List, Optional, Any, Union
+from typing import Optional
 from ...base import BaseAPI
-from ....utils.logger import get_logger
-
-logger = get_logger("CommentList")
+from .types import (
+    CommentListResponse,
+    CommentReplyResponse,
+    CommentDialogResponse,
+    CommentHotResponse,
+    CommentCountResponse,
+    CommentID,
+    TargetID,
+    CommentType,
+    CommentSort
+)
 
 
 class CommentListAPI(BaseAPI):
     """评论列表API"""
 
-    async def get_comments(
+    # API端点常量
+    COMMENT_LIST_ENDPOINT = "/x/v2/reply"
+    COMMENT_LIST_LAZY_ENDPOINT = "/x/v2/reply/wbi/main"
+    COMMENT_REPLY_ENDPOINT = "/x/v2/reply/reply"
+    COMMENT_DIALOG_ENDPOINT = "/x/v2/reply/dialog/cursor"
+    COMMENT_HOT_ENDPOINT = "/x/v2/reply/hot"
+    COMMENT_COUNT_ENDPOINT = "/x/v2/reply/count"
+
+    async def get_comment_list(
         self,
-        oid: Union[str, int],
-        type_: int = 1,
-        sort: int = 0,
-        page: int = 1,
+        type_: int,
+        oid: TargetID,
+        sort: int = CommentSort.TIME,
         nohot: int = 0,
-        ps: int = 20
-    ) -> Dict[str, Any]:
+        ps: int = 20,
+        pn: int = 1,
+        access_key: Optional[str] = None
+    ) -> CommentListResponse:
         """
-        获取评论列表
+        获取评论区明细_翻页加载
 
         Args:
-            oid: 对象ID（视频av号、动态ID等）
-            type_: 评论类型，默认为1（视频评论）
-                1: 视频评论
-                11: 动态评论
-                17: 活动评论
-                12: 专栏评论
-            sort: 排序方式
-                0: 按时间倒序
-                1: 按点赞数倒序
-                2: 按回复数倒序
-            page: 页码，从1开始
-            nohot: 是否不显示热门评论，0: 显示，1: 不显示
-            ps: 每页条数，默认20，最大49
+            type_: 评论区类型代码，见CommentType枚举
+            oid: 目标评论区id
+            sort: 排序方式，0：按时间，1：按热度，2：按回复数
+            nohot: 是否不显示热评，1：不显示，0：显示
+            ps: 每页项数，1-20
+            pn: 页码，从1开始
+            access_key: APP登录Token（APP方式时必需）
 
         Returns:
-            评论数据字典
+            评论列表响应
         """
-        logger.info(f"获取评论列表: oid={oid}, type={type_}, page={page}, ps={ps}")
-
         params = self._build_params(
-            oid=oid,
+            access_key=access_key,
             type=type_,
+            oid=oid,
             sort=sort,
-            pn=page,
             nohot=nohot,
-            ps=min(ps, 49)  # 限制最大每页条数
+            ps=min(max(ps, 1), 20),  # 限制在1-20范围内
+            pn=pn
         )
 
-        try:
-            result = await self._get("/x/v2/reply", params=params)
-            comment_count = result.get("count", 0) if isinstance(result, dict) else 0
-            logger.info(f"获取评论列表成功: oid={oid}, 返回{comment_count}条评论")
-            return result
-        except Exception as e:
-            logger.error(f"获取评论列表失败: oid={oid} - {e}")
-            raise
+        return await self._get(self.COMMENT_LIST_ENDPOINT, params=params)
 
-    async def get_video_comments(
+    async def get_comment_list_lazy(
         self,
-        avid: Union[str, int],
-        sort: int = 0,
-        page: int = 1,
-        nohot: int = 0,
-        ps: int = 20
-    ) -> Dict[str, Any]:
+        oid: TargetID,
+        type_: int = CommentType.VIDEO,
+        mode: int = 3,
+        next_: Optional[int] = None,
+        pagination_str: Optional[str] = None,
+        plat: int = 1,
+        seek_rpid: Optional[str] = None,
+        web_location: str = "1315875",
+        access_key: Optional[str] = None
+    ) -> CommentListResponse:
         """
-        获取视频评论列表
+        获取评论区明细_懒加载
 
         Args:
-            avid: 视频AV号或BV号
-            sort: 排序方式，0: 时间倒序，1: 点赞倒序，2: 回复倒序
-            page: 页码
-            nohot: 是否不显示热门评论
-            ps: 每页条数
+            oid: 目标评论区id
+            type_: 评论区类型代码，默认为视频
+            mode: 排序方式，0 3：仅按热度，1：按热度+按时间，2：仅按时间
+            next_: 翻页参数（已弃用）
+            pagination_str: 分页信息字符串
+            plat: 平台类型
+            seek_rpid: 空
+            web_location: 网页位置标识
+            access_key: APP登录Token
 
         Returns:
-            视频评论数据
-        """
-        return await self.get_comments(avid, type_=1, sort=sort, page=page, nohot=nohot, ps=ps)
-
-    async def get_dynamic_comments(
-        self,
-        dynamic_id: Union[str, int],
-        sort: int = 0,
-        page: int = 1,
-        nohot: int = 0,
-        ps: int = 20
-    ) -> Dict[str, Any]:
-        """
-        获取动态评论列表
-
-        Args:
-            dynamic_id: 动态ID
-            sort: 排序方式
-            page: 页码
-            nohot: 是否不显示热门评论
-            ps: 每页条数
-
-        Returns:
-            动态评论数据
-        """
-        return await self.get_comments(dynamic_id, type_=11, sort=sort, page=page, nohot=nohot, ps=ps)
-
-    async def get_replies(
-        self,
-        oid: Union[str, int],
-        root: Union[str, int],
-        type_: int = 1,
-        page: int = 1,
-        ps: int = 10
-    ) -> Dict[str, Any]:
-        """
-        获取评论的回复列表
-
-        Args:
-            oid: 对象ID
-            root: 根评论ID
-            type_: 评论类型
-            page: 页码
-            ps: 每页条数，默认10
-
-        Returns:
-            回复评论数据
+            评论列表响应
         """
         params = self._build_params(
-            oid=oid,
-            root=root,
+            access_key=access_key,
             type=type_,
-            pn=page,
-            ps=ps
+            oid=oid,
+            mode=mode,
+            next=next_,
+            pagination_str=pagination_str,
+            plat=plat,
+            seek_rpid=seek_rpid,
+            web_location=web_location
         )
 
-        return await self._get("/x/v2/reply/reply", params=params)
+        return await self._get(self.COMMENT_LIST_LAZY_ENDPOINT, params=params)
 
-    async def get_comment_detail(
+    async def get_comment_replies(
         self,
-        oid: Union[str, int],
-        root: Union[str, int],
-        type_: int = 1
-    ) -> Dict[str, Any]:
+        type_: int,
+        oid: TargetID,
+        root: CommentID,
+        ps: int = 20,
+        pn: int = 1,
+        access_key: Optional[str] = None
+    ) -> CommentReplyResponse:
         """
-        获取单条评论详情
+        获取指定评论的回复
 
         Args:
-            oid: 对象ID
-            root: 评论ID
-            type_: 评论类型
+            type_: 评论区类型代码
+            oid: 目标评论区id
+            root: 根回复rpid
+            ps: 每页项数，1-49
+            pn: 页码，从1开始
+            access_key: APP登录Token
 
         Returns:
-            评论详情数据
+            评论回复响应
         """
         params = self._build_params(
+            access_key=access_key,
+            type=type_,
             oid=oid,
             root=root,
-            type=type_
+            ps=min(max(ps, 1), 49),  # 限制在1-49范围内
+            pn=pn
         )
 
-        return await self._get("/x/v2/reply/detail", params=params)
+        return await self._get(self.COMMENT_REPLY_ENDPOINT, params=params)
 
-    async def get_all_comments(
+    async def get_comment_dialog(
         self,
-        oid: Union[str, int],
-        type_: int = 1,
-        sort: int = 0,
-        max_pages: Optional[int] = None,
-        ps: int = 49
-    ) -> List[Dict[str, Any]]:
+        type_: int,
+        oid: TargetID,
+        root: CommentID,
+        dialog: CommentID,
+        size: int,
+        min_floor: Optional[int] = None,
+        access_key: Optional[str] = None
+    ) -> CommentDialogResponse:
         """
-        获取所有评论（自动分页）
+        获取指定评论对话树
 
         Args:
-            oid: 对象ID
-            type_: 评论类型
-            sort: 排序方式
-            max_pages: 最大页数限制，None表示获取所有
-            ps: 每页条数
+            type_: 评论区类型代码
+            oid: 目标评论区id
+            root: 根回复rpid
+            dialog: 对话树根rpid
+            size: 每页最大项数
+            min_floor: 最小楼层
+            access_key: APP登录Token
 
         Returns:
-            所有评论列表
+            评论对话树响应
         """
-        all_comments = []
-        page = 1
+        params = self._build_params(
+            access_key=access_key,
+            type=type_,
+            oid=oid,
+            root=root,
+            dialog=dialog,
+            size=size,
+            min_floor=min_floor
+        )
 
-        while True:
-            try:
-                result = await self.get_comments(oid, type_, sort, page, ps=ps)
+        return await self._get(self.COMMENT_DIALOG_ENDPOINT, params=params)
 
-                comments = result.get("replies", [])
-                if not comments:
-                    break
+    async def get_hot_comments(
+        self,
+        type_: int,
+        oid: TargetID,
+        root: CommentID,
+        ps: int = 20,
+        pn: int = 1,
+        access_key: Optional[str] = None
+    ) -> CommentHotResponse:
+        """
+        获取评论区热评
 
-                all_comments.extend(comments)
+        Args:
+            type_: 评论区类型代码
+            oid: 目标评论区id
+            root: 根回复rpid
+            ps: 每页项数，1-49
+            pn: 页码，从1开始
+            access_key: APP登录Token
 
-                # 检查是否还有更多页
-                cursor = result.get("cursor", {})
-                if not cursor.get("is_end", True):
-                    page += 1
-                    if max_pages and page > max_pages:
-                        break
-                else:
-                    break
+        Returns:
+            评论热评响应
+        """
+        params = self._build_params(
+            access_key=access_key,
+            type=type_,
+            oid=oid,
+            root=root,
+            ps=min(max(ps, 1), 49),  # 限制在1-49范围内
+            pn=pn
+        )
 
-            except Exception as e:
-                print(f"获取第{page}页评论失败: {e}")
-                break
+        return await self._get(self.COMMENT_HOT_ENDPOINT, params=params)
 
-        return all_comments
+    async def get_comment_count(
+        self,
+        type_: int,
+        oid: TargetID
+    ) -> CommentCountResponse:
+        """
+        获取评论区评论总数
+
+        Args:
+            type_: 评论区类型代码
+            oid: 目标评论区id
+
+        Returns:
+            评论总数响应
+        """
+        params = self._build_params(
+            type=type_,
+            oid=oid
+        )
+
+        return await self._get(self.COMMENT_COUNT_ENDPOINT, params=params)

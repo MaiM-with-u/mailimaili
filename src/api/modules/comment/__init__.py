@@ -1,9 +1,8 @@
 """
 bilibili评论相关API模块
+包含评论获取、回复等功能
 """
 
-from .list import CommentListAPI
-from .actions import CommentActionsAPI
-from .api import CommentAPI  # 导入以触发模块注册
+from .api import CommentAPI
 
-__all__ = ["CommentListAPI", "CommentActionsAPI", "CommentAPI"]
+__all__ = ["CommentAPI"]

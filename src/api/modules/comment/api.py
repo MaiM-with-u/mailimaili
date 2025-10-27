@@ -1,17 +1,14 @@
 """
-bilibili评论API组合模块
-将评论列表和评论操作功能组合在一起
+bilibili评论API模块
+提供评论相关的API功能
 """
 
 from .list import CommentListAPI
-from .actions import CommentActionsAPI
 
 
-class CommentAPI(CommentListAPI, CommentActionsAPI):
+class CommentAPI(CommentListAPI):
     """
-    完整的评论API
-    组合了评论列表获取和评论操作的所有功能
+    评论API
+    提供获取评论列表、回复、对话树等功能
     """
     pass
-
-
