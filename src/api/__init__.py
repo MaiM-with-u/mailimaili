@@ -9,9 +9,6 @@ from .bilibili_client import BilibiliClient
 
 # 直接导入API模块类
 from .modules.comment.api import CommentAPI
-from .modules.video.api import VideoAPI
-from .modules.user.api import UserAPI
-from .modules.live.api import LiveAPI
 from .modules.dynamic.api import DynamicAPI
 
 __all__ = [
@@ -19,9 +16,6 @@ __all__ = [
     "BilibiliAPI",
     "create_bilibili_client",
     "CommentAPI",
-    "VideoAPI",
-    "UserAPI",
-    "LiveAPI",
     "DynamicAPI"
 ]
 
@@ -93,9 +87,6 @@ class BilibiliAPI:
 
         # 静态加载所有模块
         self.comment: CommentAPI = CommentAPI(self.client)
-        self.video: VideoAPI = VideoAPI(self.client)
-        self.user: UserAPI = UserAPI(self.client)
-        self.live: LiveAPI = LiveAPI(self.client)
         self.dynamic: DynamicAPI = DynamicAPI(self.client)
 
 
