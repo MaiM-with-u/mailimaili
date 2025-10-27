@@ -16,6 +16,10 @@ from .types import (
 class DynamicAllAPI(BaseAPI):
     """动态API"""
 
+    # API端点常量
+    DYNAMIC_FEED_ALL_ENDPOINT = "/x/polymer/web-dynamic/v1/feed/all"
+    DYNAMIC_FEED_UPDATE_ENDPOINT = "/x/polymer/web-dynamic/v1/feed/all/update"
+
     async def get_dynamic_list(
         self,
         type_: str = "all",
@@ -51,7 +55,7 @@ class DynamicAllAPI(BaseAPI):
             web_location=web_location
         )
 
-        return await self._get("/x/polymer/web-dynamic/v1/feed/all", params=params)
+        return await self._get(self.DYNAMIC_FEED_ALL_ENDPOINT, params=params)
 
     async def check_new_dynamics(
         self,
@@ -76,4 +80,4 @@ class DynamicAllAPI(BaseAPI):
             web_location=web_location
         )
 
-        return await self._get("/x/polymer/web-dynamic/v1/feed/all/update", params=params)
+        return await self._get(self.DYNAMIC_FEED_UPDATE_ENDPOINT, params=params)

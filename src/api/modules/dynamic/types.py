@@ -531,3 +531,183 @@ class AdditionalType:
 
 # 类型别名
 UserID = Union[str, int]
+
+
+# 发布动态相关类型定义
+
+class UploadImageRequest(TypedDict, total=False):
+    """上传图片请求"""
+    file_up: str  # 图片文件路径
+    category: str  # 图片类型: daily/daily, draw, cos
+    biz: str  # 业务标识
+    csrf: str  # CSRF Token
+
+
+class UploadImageResponse(TypedDict, total=False):
+    """上传图片响应"""
+    code: int
+    message: str
+    ttl: int
+    data: Dict[str, Any]
+
+
+class UploadImageData(TypedDict, total=False):
+    """上传图片数据"""
+    image_url: str
+    image_width: int
+    image_height: int
+    img_size: float
+
+
+class VoteOption(TypedDict, total=False):
+    """投票选项"""
+    desc: str  # 选项文字内容
+    img_url: Optional[str]  # 选项图片URL
+
+
+class CreateVoteRequest(TypedDict, total=False):
+    """创建投票请求"""
+    info: Dict[str, Any]  # 投票信息
+    csrf: str  # CSRF Token
+
+
+class VoteInfo(TypedDict, total=False):
+    """投票信息"""
+    title: str  # 投票标题
+    desc: str  # 投票描述
+    type: int  # 投票类型: 0文字, 1图片
+    choice_cnt: int  # 最多选几项
+    duration: int  # 投票持续秒数
+    options: List[VoteOption]  # 投票选项
+
+
+class CreateVoteResponse(TypedDict, total=False):
+    """创建投票响应"""
+    code: int
+    msg: str
+    message: str
+    data: Dict[str, Any]
+
+
+class CreateVoteData(TypedDict, total=False):
+    """创建投票数据"""
+    vote_id: int
+    _gt_: int
+
+
+class CtrlItem(TypedDict, total=False):
+    """动态控制项 (用于@用户等)"""
+    location: int  # 从全文第几个字开始变蓝
+    type: int  # 类型 (1: @用户)
+    length: int  # 这一段变蓝多少字
+    data: str  # 链接目标 (@的用户mid)
+
+
+class TextDynamicRequest(TypedDict, total=False):
+    """纯文本动态请求"""
+    dynamic_id: int
+    type: int
+    rid: int
+    content: str  # 动态内容
+    up_choose_comment: int
+    up_close_comment: int
+    extension: str  # 位置信息 JSON字符串
+    at_uids: str  # @的用户UIDs, 用逗号分隔
+    ctrl: List[CtrlItem]  # 特殊格式控制
+    csrf_token: str
+    csrf: str
+
+
+class TextDynamicResponse(TypedDict, total=False):
+    """纯文本动态响应"""
+    code: int
+    message: str
+    data: Dict[str, Any]
+
+
+class TextDynamicData(TypedDict, total=False):
+    """纯文本动态数据"""
+    result: int
+    errmsg: str
+    dynamic_id: int
+    create_result: int
+    dynamic_id_str: str
+    _gt_: int
+
+
+class DynReqContent(TypedDict, total=False):
+    """复杂动态内容"""
+    contents: List[Dict[str, Any]]  # 动态组件对象有序数组
+
+
+class DynReqPic(TypedDict, total=False):
+    """复杂动态图片"""
+    img_height: int
+    img_width: int
+    img_size: float
+    img_src: str
+
+
+class DynReqTopic(TypedDict, total=False):
+    """复杂动态话题"""
+    from_source: str
+    from_topic_id: int
+    id: int
+    name: str
+
+
+class DynReqOption(TypedDict, total=False):
+    """复杂动态选项"""
+    up_choose_comment: int
+    close_comment: int
+
+
+class DynReq(TypedDict, total=False):
+    """复杂动态请求本体"""
+    attach_card: Optional[Dict[str, Any]]  # 特殊卡片
+    content: DynReqContent  # 动态内容
+    meta: Dict[str, Any]  # 元信息
+    scene: int  # 动态类型: 1纯文本, 2带图, 4转发
+    pics: List[DynReqPic]  # 携带图片
+    topic: Optional[DynReqTopic]  # 话题
+    option: Optional[DynReqOption]  # 互动设置
+    upload_id: str  # 客户端生成的ID
+
+
+class ComplexDynamicRequest(TypedDict, total=False):
+    """复杂动态请求"""
+    dyn_req: DynReq
+    csrf: str  # URL参数中的CSRF
+
+
+class ComplexDynamicResponse(TypedDict, total=False):
+    """复杂动态响应"""
+    code: int
+    message: str
+    ttl: int
+    data: Dict[str, Any]
+
+
+class ComplexDynamicData(TypedDict, total=False):
+    """复杂动态数据"""
+    result: int
+    message: str
+    dyn_id: int
+    dyn_id_str: str
+    dyn_type: int  # 1转发, 2图文
+    dyn_rid: int
+    share_window: Optional[Dict[str, Any]]
+
+
+class PublishDraftRequest(TypedDict, total=False):
+    """发布定时动态请求"""
+    draft_id: str  # 定时动态ID
+    csrf: str  # CSRF Token
+
+
+class PublishDraftResponse(TypedDict, total=False):
+    """发布定时动态响应"""
+    code: int
+    data: Dict[str, Any]
+    message: str
+    ttl: int

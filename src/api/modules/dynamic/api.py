@@ -4,12 +4,13 @@ bilibili动态API模块
 """
 
 from .all import DynamicAllAPI
+from .publish import DynamicPublishAPI
 
 
-class DynamicAPI(DynamicAllAPI):
+class DynamicAPI(DynamicAllAPI, DynamicPublishAPI):
     """
     动态API
-    提供获取动态列表和检测新动态的功能
+    提供获取动态列表、检测新动态和发布动态的功能
     """
     pass
 
